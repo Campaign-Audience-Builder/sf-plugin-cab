@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # npm dependencies. package-lock.json is also the npm-shrinkwrap.json of the published package,
+  # so these updates are the only way that users get newer transitive versions.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  # GitHub Actions. The workflows pin each action to a commit SHA, Dependabot updates the SHA and the version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]

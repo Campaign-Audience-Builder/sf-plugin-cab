@@ -4,6 +4,7 @@ name: release
 # npm then shows that the package was built from this repository and this commit.
 # Publish access: the npm trusted publisher for this repository, this workflow, and the environment npm.
 # The job gets a short-lived OIDC credential from GitHub, so there is no npm token.
+# Actions are pinned to a full commit SHA and npm to an exact version, because this job can publish.
 on:
   push:
     tags: ['v*.*.*']
@@ -18,13 +19,17 @@ jobs:
     # The environment can require an approval before the publish starts (repository settings).
     environment: npm
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5 or newer.
-      - run: npm install -g npm@11
+          # No dependency cache in the publish job: a cache from another run must not reach the package.
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5 or newer. Dependabot does not update this version: change it by hand.
+      - run: npm install -g npm@11.21.3
       - name: Check that the tag matches the package version
         run: |
           version=$(node -p "require('./package.json').version")
@@ -35,4 +40,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # The tarball must contain npm-shrinkwrap.json (prepack makes it from package-lock.json).
+      - run: npm run check:pack
       - run: npm publish --provenance --access public
