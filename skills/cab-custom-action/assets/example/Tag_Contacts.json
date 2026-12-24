@@ -1,0 +1,64 @@
+{
+  "format": "cab-custom-action",
+  "schemaVersion": 1,
+  "apiName": "Tag_Contacts",
+  "name": "Tag contacts",
+  "description": "Writes a tag into the description of each contact.",
+  "successMessage": "The contacts have the tag.",
+  "audienceObject": "Contact",
+  "apex": {
+    "class": "TagContacts",
+    "changesOnly": true
+  },
+  "batchSize": 200,
+  "form": {
+    "sections": [
+      {
+        "id": "main",
+        "title": "Tag",
+        "collapsedByDefault": false
+      }
+    ],
+    "inputs": [
+      {
+        "apiName": "tag",
+        "label": "Tag",
+        "inputKind": "picklist",
+        "bindingPolicy": "fixedOnly",
+        "required": true,
+        "adminLocked": false,
+        "sectionId": "main",
+        "picklistOptions": [
+          {
+            "label": "VIP",
+            "value": "VIP"
+          },
+          {
+            "label": "Partner",
+            "value": "Partner"
+          }
+        ],
+        "defaultValue": "VIP"
+      },
+      {
+        "apiName": "note",
+        "label": "Note",
+        "helpText": "A text, or a field of the contact.",
+        "inputKind": "text",
+        "bindingPolicy": "fixedOrData",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": "main",
+        "defaultBinding": {
+          "kind": "recordField",
+          "fieldPath": "Title"
+        },
+        "visibleWhen": {
+          "inputApiName": "tag",
+          "operator": "isSet",
+          "value": ""
+        }
+      }
+    ]
+  }
+}

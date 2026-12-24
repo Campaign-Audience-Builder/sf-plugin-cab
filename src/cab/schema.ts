@@ -199,9 +199,14 @@ export function toObjectInfo(describe: DescribeResult, ns: string): ObjectInfo {
   };
 }
 
-/** Describes the candidate objects that exist in the org. Missing objects are not in the result. */
-export async function describeCandidates(conn: Connection, ns: string, existing: Set<string>): Promise<Schema> {
-  const names = CANDIDATE_OBJECTS.map((o) => addNs(o, ns)).filter((o) => existing.has(o.toLowerCase()));
+/** Describes the given objects that exist in the org. Missing objects are not in the result. */
+export async function describeCandidates(
+  conn: Connection,
+  ns: string,
+  existing: Set<string>,
+  candidates: readonly string[] = CANDIDATE_OBJECTS
+): Promise<Schema> {
+  const names = candidates.map((o) => addNs(o, ns)).filter((o) => existing.has(o.toLowerCase()));
   const described = await Promise.all(names.map((n) => conn.describe(n) as unknown as Promise<DescribeResult>));
   const objects = new Map<string, ObjectInfo>();
   for (const d of described) {

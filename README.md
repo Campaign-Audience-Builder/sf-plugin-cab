@@ -1,6 +1,6 @@
 # sf-plugin-cab
 
-An sf CLI plugin that moves [Campaign Audience Builder](https://github.com/Campaign-Audience-Builder) (CAB) audiences between Salesforce orgs.
+An sf CLI plugin that moves [Campaign Audience Builder](https://github.com/Campaign-Audience-Builder) (CAB) audiences and Custom Actions between Salesforce orgs.
 
 Use it to copy audiences from a sandbox to production at a go-live, to keep a UAT org in step with production, or to keep audience definitions in version control. The plugin uses the orgs that your sf CLI already knows. There is no separate login.
 
@@ -24,7 +24,7 @@ You need:
 - A current sf CLI that uses Node 22 or newer. Run `sf update` to get it. With an older sf CLI, the plugin stops and tells you to update.
 - An alias for each org (`sf org login web --alias uat`).
 - Campaign Audience Builder in each org.
-- In the target org, create, edit, and delete access to the CAB objects. The permission set `CampaignAudienceBuilderUser` gives this access.
+- In the target org, create, edit, and delete access to the CAB objects. The permission set `CampaignAudienceBuilderUser` gives this access. For Custom Actions, you need the permission set `CampaignAudienceBuilderAdmin`.
 
 ## Your first migration in three commands
 
@@ -51,6 +51,10 @@ When you select a Combination or Waterfall audience, the plugin also copies the 
 | `sf cab audience export` | Writes the selected audiences to a JSON file. |
 | `sf cab audience import` | Writes the audiences from a file into an org. Shows a plan first. |
 | `sf cab audience migrate` | Export and import in one step. Keeps the export file. |
+| `sf cab custom-action list` | Shows the Custom Actions in an org, and which of them cannot be exported. |
+| `sf cab custom-action export` | Writes one JSON file for each selected Custom Action. |
+| `sf cab custom-action import` | Writes the Custom Actions from files into an org. Shows a plan first. |
+| `sf cab custom-action migrate` | Export and import in one step. Keeps the files. |
 
 Run any command with `--help` for all flags and examples.
 
@@ -111,9 +115,60 @@ sf cab audience import -o prod --file cab-backup-prod-20261014-1412.json
 
 The restore gives the updated audiences their previous definitions. It does not delete the audiences that the import created. The restore output lists them.
 
+## Custom Actions
+
+A Custom Action has two parts: code (an Apex class or a flow) and configuration (the name, the form, and the Data Studio items). The plugin moves the configuration. Deploy the code first, with your usual deployment process.
+
+```sh
+# 1. Write one JSON file for each Custom Action into the folder custom-actions.
+sf cab custom-action export -o uat --all --output-dir custom-actions
+
+# 2. See the plan. This changes nothing.
+sf cab custom-action import -o prod --file custom-actions/Send_To_Partner.json --dry-run
+
+# 3. Import the file. The command shows the plan and asks before it changes the org.
+sf cab custom-action import -o prod --file custom-actions/Send_To_Partner.json
+```
+
+`export` and `list` need CAB 1.235.0 or newer. `import` and `migrate` need CAB 1.236.0 or newer, because that version checks each Custom Action when it is saved.
+
+- **Match**: a file is matched to an action by its **API name**. A match is updated. An action with no match is created.
+- **Availability**: a new action is unavailable, unless you use `--available`. An update keeps the setting of the org.
+- **Code**: if the Apex class or the active flow is not in the org, the action is blocked. The plan shows the command to deploy it. The plugin never deploys code.
+- **Data Studio**: the file includes the attributes and formulas that the action uses. The import creates a missing item after you agree. It never changes an item that exists.
+- **Backup**: before an update, the import writes the old action to a folder `cab-backup-<alias>-<date>` next to the file. To restore the action, import the backup file.
+- **Salesforce records**: a file has no record Ids. If an input has a Salesforce record as its default, the export leaves it out and names the input. An update keeps the record of the target.
+
+**Hidden values.** An input can be hidden from users and have a default value. This value is in the exported file and in the backup, so that the action is complete. The commands warn you, and they never show the value in the output. Do not store passwords in a Custom Action. Do not add a file with hidden values to a public repository.
+
+In a pipeline, give each answer with a flag:
+
+```sh
+sf cab custom-action import -o prod --file custom-actions/Send_To_Partner.json \
+  --missing-data-studio create \
+  --different-data-studio fail \
+  --yes --json
+```
+
+`--different-data-studio use-target` uses the version of the org if a Data Studio item is different. The exit codes are the same as for audiences. A blocked action gives 68 if other actions were imported, and 1 if not.
+
+## Skill for AI coding agents
+
+The folder [skills/cab-custom-action](skills/cab-custom-action) has a skill for Claude Code, Codex, Cursor, and other agents that read `SKILL.md` files. With it, an agent can write the Apex class or the flow, write the JSON file, and import the action into a sandbox. It asks you before each write to production.
+
+Copy the folder from this repository into your Salesforce project:
+
+| Agent | Folder in the project |
+| --- | --- |
+| Claude Code | `.claude/skills/cab-custom-action/` |
+| Codex | `.agents/skills/cab-custom-action/` |
+| Cursor | `.agents/skills/cab-custom-action/` or `.cursor/skills/cab-custom-action/` |
+
+The skill is not in the npm package.
+
 ## What the plugin does not copy
 
-Schedules, scheduled actions, final actions, run results, and campaign members stay in each org. The import does not delete target audiences, and it does not change Filter Library templates or outcome definitions that exist in the target.
+Schedules, scheduled actions, Apex classes, flows, run results, and campaign members stay in each org. The import does not delete target audiences, and it does not change Filter Library templates or outcome definitions that exist in the target.
 
 ## Licence
 

@@ -1,0 +1,269 @@
+{
+  "AudienceFilterObject__c": [
+    {
+      "IsDataAttribute__c": true,
+      "SObjectName__c": "Account",
+      "Label__c": "Main contact",
+      "Description__c": null,
+      "DataAttributeKind__c": "SingleRecord",
+      "RollupFunction__c": null,
+      "RollupField__c": null,
+      "UniqueName__c": "Account.Main_Contact",
+      "Id": "a00000000000001AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000001AAA",
+      "DataAttributeStepNumber__c": 1,
+      "SObjectName__c": "Contact",
+      "IsParentFilter__c": false,
+      "LookupFieldName__c": "AccountId",
+      "RelationshipName__c": "Contacts",
+      "DataAttributeSortField__c": null,
+      "DataAttributeSortDescending__c": true,
+      "DataAttributeAllRecords__c": false,
+      "FilterLogic__c": "none",
+      "CustomFilterLogic__c": null,
+      "CustomFilterLogicLong__c": null,
+      "DataAttributeParameters__c": null,
+      "Id": "a00000000000002AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "SObjectName__c": "Account",
+      "Label__c": "Gifts of main contact",
+      "Description__c": null,
+      "DataAttributeKind__c": "RelatedList",
+      "RollupFunction__c": null,
+      "RollupField__c": null,
+      "UniqueName__c": "Account.Gifts_Of_Main_Contact",
+      "Id": "a00000000000003AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000003AAA",
+      "DataAttributeStepNumber__c": 1,
+      "DataAttributeReference__c": "a00000000000001AAA",
+      "SObjectName__c": "Contact",
+      "IsParentFilter__c": false,
+      "FilterLogic__c": "none",
+      "Id": "a00000000000004AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000003AAA",
+      "DataAttributeStepNumber__c": 2,
+      "SObjectName__c": "Gift__c",
+      "IsParentFilter__c": false,
+      "LookupFieldName__c": "Contact__c",
+      "RelationshipName__c": "Gifts__r",
+      "DataAttributeSortField__c": "Date__c",
+      "DataAttributeSortDescending__c": false,
+      "DataAttributeAllRecords__c": false,
+      "FilterLogic__c": "custom",
+      "CustomFilterLogic__c": "1 OR 2",
+      "CustomFilterLogicLong__c": "1 OR 2",
+      "DataAttributeParameters__c": "[{\"conditionNumber\":1,\"key\":\"minimum\",\"label\":\"Minimum\",\"helpText\":\"In euros.\"}]",
+      "Id": "a00000000000005AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "SObjectName__c": "Contact",
+      "Label__c": "Recent gifts",
+      "Description__c": null,
+      "DataAttributeKind__c": "RelatedList",
+      "RollupFunction__c": null,
+      "RollupField__c": null,
+      "UniqueName__c": "Contact.Recent_Gifts",
+      "Id": "a00000000000008AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000008AAA",
+      "DataAttributeStepNumber__c": 1,
+      "SObjectName__c": "Gift__c",
+      "IsParentFilter__c": false,
+      "LookupFieldName__c": "Contact__c",
+      "RelationshipName__c": "Gifts__r",
+      "DataAttributeSortField__c": null,
+      "DataAttributeSortDescending__c": true,
+      "DataAttributeAllRecords__c": false,
+      "FilterLogic__c": "none",
+      "CustomFilterLogic__c": null,
+      "CustomFilterLogicLong__c": null,
+      "DataAttributeParameters__c": null,
+      "Id": "a00000000000009AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "SObjectName__c": "Contact",
+      "Label__c": "Total",
+      "Description__c": null,
+      "DataAttributeKind__c": "Rollup",
+      "RollupFunction__c": "SUM",
+      "RollupField__c": "Amount__c",
+      "UniqueName__c": "Contact.Total",
+      "Id": "a00000000000010AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000010AAA",
+      "DataAttributeStepNumber__c": 1,
+      "SObjectName__c": "Gift__c",
+      "IsParentFilter__c": false,
+      "LookupFieldName__c": "Contact__c",
+      "RelationshipName__c": "Gifts__r",
+      "DataAttributeSortField__c": null,
+      "DataAttributeSortDescending__c": true,
+      "DataAttributeAllRecords__c": false,
+      "FilterLogic__c": "none",
+      "CustomFilterLogic__c": null,
+      "CustomFilterLogicLong__c": null,
+      "DataAttributeParameters__c": null,
+      "Id": "a00000000000011AAA"
+    }
+  ],
+  "DataFormula__c": [
+    {
+      "Name": "Base",
+      "UniqueName__c": "Contact.Base",
+      "SObjectName__c": "Contact",
+      "Description__c": null,
+      "Expression__c": "[Total] / 2",
+      "ReturnType__c": "Number",
+      "TreatBlankAsZero__c": true,
+      "Id": "a00000000000012AAA"
+    },
+    {
+      "Name": "Score",
+      "UniqueName__c": "Contact.Score",
+      "SObjectName__c": "Contact",
+      "Description__c": null,
+      "Expression__c": "{Base} + IF([Total] > 1, 1, 0) & \"[Not_A_Reference]\"",
+      "ReturnType__c": "Text",
+      "TreatBlankAsZero__c": false,
+      "Id": "a00000000000013AAA"
+    }
+  ],
+  "FinalActionInput__c": [
+    {
+      "InputDeveloperName__c": "channel",
+      "Label__c": "Channel",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": null,
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000015AAA"
+    },
+    {
+      "InputDeveloperName__c": "urgent",
+      "Label__c": "Urgent",
+      "DataType__c": "Boolean",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "false",
+      "BindingConfig__c": "{\"kind\":\"fixed\",\"dataType\":\"boolean\",\"value\":\"false\"}",
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000016AAA"
+    },
+    {
+      "InputDeveloperName__c": "note",
+      "Label__c": "Note",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": null,
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000017AAA"
+    },
+    {
+      "InputDeveloperName__c": "email",
+      "Label__c": "Email",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "User Email",
+      "BindingConfig__c": "{\"kind\":\"recordField\",\"fieldPath\":\"Account.Owner.Email\",\"displayLabel\":\"User Email\"}",
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000018AAA"
+    },
+    {
+      "InputDeveloperName__c": "lastGift",
+      "Label__c": "Last gift",
+      "DataType__c": "Date",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "Account → Gifts of main contact: Gift Date [50] (2)",
+      "BindingConfig__c": "{\"kind\":\"dataAttribute\",\"attributeId\":\"a00000000000003AAA\",\"attributeKind\":\"RelatedList\",\"attributeName\":\"Account → Gifts of main contact: Gift Date [50] (2)\",\"fieldAPIName\":\"Date__c\",\"recordPosition\":2,\"anchorPath\":\"Account\",\"parameterValues\":\"{\\\"minimum\\\":\\\"50\\\"}\",\"displayLabel\":\"Account → Gifts of main contact: Gift Date [50] (2)\"}",
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000019AAA"
+    },
+    {
+      "InputDeveloperName__c": "amounts",
+      "Label__c": "Amounts",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": true,
+      "Value__c": "Recent gifts → Amount (Maximum: 5)",
+      "BindingConfig__c": "{\"kind\":\"arrayScalar\",\"mode\":\"relatedList\",\"attributeId\":\"a00000000000008AAA\",\"attributeName\":\"Recent gifts\",\"fieldAPIName\":\"Amount__c\",\"fieldLabel\":\"Amount\",\"recordLimit\":5,\"anchorPath\":null,\"parameterValues\":null}",
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000020AAA"
+    },
+    {
+      "InputDeveloperName__c": "owner",
+      "Label__c": "Owner",
+      "DataType__c": "SObject",
+      "SObjectType__c": "User",
+      "IsCollection__c": false,
+      "Value__c": null,
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000014AAA",
+      "Id": "a00000000000021AAA"
+    }
+  ],
+  "FinalAction__c": [
+    {
+      "Name": "All inputs",
+      "ApiName__c": "All_Inputs",
+      "Description__c": null,
+      "SuccessMessage__c": null,
+      "BatchSize__c": null,
+      "AudienceObject__c": "Contact",
+      "MetadataType__c": "Apex",
+      "MetadataApiName__c": "AllInputs",
+      "CustomPermissionName__c": null,
+      "InputSchema__c": "{\"version\":1,\"sections\":[{\"id\":\"extra\",\"title\":\"Extra\",\"collapsedByDefault\":true}],\"inputs\":[{\"apiName\":\"channel\",\"label\":\"Channel\",\"helpText\":\"How the member gets the message.\",\"inputKind\":\"picklist\",\"bindingPolicy\":\"fixedOnly\",\"required\":true,\"adminLocked\":false,\"sectionId\":null,\"allowExclude\":true,\"picklistOptions\":[{\"label\":\"Email\",\"value\":\"email\"},{\"label\":\"Letter\",\"value\":\"letter\"}]},{\"apiName\":\"urgent\",\"label\":\"Urgent\",\"helpText\":null,\"inputKind\":\"boolean\",\"bindingPolicy\":\"fixedOnly\",\"required\":false,\"adminLocked\":false,\"sectionId\":null,\"defaultValue\":\"false\"},{\"apiName\":\"note\",\"label\":\"Note\",\"helpText\":null,\"inputKind\":\"longText\",\"bindingPolicy\":\"fixedOnly\",\"required\":false,\"adminLocked\":false,\"sectionId\":\"extra\",\"visibleWhen\":{\"logic\":\"custom\",\"conditions\":[{\"inputApiName\":\"channel\",\"operator\":\"equals\",\"value\":\"letter\"},{\"inputApiName\":\"urgent\",\"operator\":\"isSet\",\"value\":\"\"},{\"inputApiName\":\"urgent\",\"operator\":\"equals\",\"value\":\"false\"}],\"customLogic\":\"1 OR (2 AND (NOT 3))\"}},{\"apiName\":\"email\",\"label\":\"Email\",\"helpText\":null,\"inputKind\":\"text\",\"bindingPolicy\":\"fixedOrData\",\"required\":true,\"adminLocked\":false,\"sectionId\":null,\"defaultBinding\":{\"kind\":\"recordField\",\"fieldPath\":\"Account.Owner.Email\",\"displayLabel\":\"User Email\"}},{\"apiName\":\"lastGift\",\"label\":\"Last gift\",\"helpText\":null,\"inputKind\":\"date\",\"bindingPolicy\":\"dataOnly\",\"required\":false,\"adminLocked\":false,\"sectionId\":null,\"defaultBinding\":{\"kind\":\"dataAttribute\",\"attributeId\":\"a00000000000003AAA\",\"attributeKind\":\"RelatedList\",\"attributeName\":\"Account → Gifts of main contact: Gift Date [50] (2)\",\"fieldAPIName\":\"Date__c\",\"recordPosition\":2,\"anchorPath\":\"Account\",\"parameterValues\":\"{\\\"minimum\\\":\\\"50\\\"}\",\"displayLabel\":\"Account → Gifts of main contact: Gift Date [50] (2)\"}},{\"apiName\":\"amounts\",\"label\":\"Amounts\",\"helpText\":null,\"inputKind\":\"arrayScalar\",\"bindingPolicy\":\"fixedOrData\",\"required\":false,\"adminLocked\":false,\"sectionId\":null,\"recordLimitDefault\":20,\"defaultBinding\":{\"kind\":\"arrayScalar\",\"mode\":\"relatedList\",\"attributeId\":\"a00000000000008AAA\",\"attributeName\":\"Recent gifts\",\"fieldAPIName\":\"Amount__c\",\"fieldLabel\":\"Amount\",\"recordLimit\":5,\"anchorPath\":null,\"parameterValues\":null}},{\"apiName\":\"tags\",\"label\":\"Tags\",\"helpText\":null,\"inputKind\":\"arrayScalar\",\"bindingPolicy\":\"fixedOrData\",\"required\":false,\"adminLocked\":true,\"sectionId\":null,\"recordLimitDefault\":20},{\"apiName\":\"headers\",\"label\":\"Headers\",\"helpText\":null,\"inputKind\":\"keyValueMap\",\"bindingPolicy\":\"fixedOrData\",\"required\":false,\"adminLocked\":true,\"sectionId\":null},{\"apiName\":\"partnerCode\",\"label\":\"Partner code\",\"helpText\":null,\"inputKind\":\"text\",\"bindingPolicy\":\"fixedOnly\",\"required\":true,\"adminLocked\":true,\"sectionId\":null},{\"apiName\":\"owner\",\"label\":\"Owner\",\"helpText\":null,\"inputKind\":\"sobject\",\"bindingPolicy\":\"fixedOnly\",\"required\":false,\"adminLocked\":false,\"sectionId\":null,\"sobjectType\":\"User\"}]}",
+      "LockedDefaults__c": "{\"tags\":{\"defaultBinding\":{\"kind\":\"arrayScalar\",\"mode\":\"staticList\",\"values\":[\"a\",\"b\"],\"displayLabel\":\"a, b\"}},\"headers\":{\"defaultBinding\":{\"kind\":\"keyValueMap\",\"entries\":[{\"id\":\"kv_1\",\"key\":\"source\",\"binding\":{\"kind\":\"fixed\",\"dataType\":\"text\",\"value\":\"hidden-source\"}},{\"id\":\"kv_2\",\"key\":\"score\",\"binding\":{\"kind\":\"dataFormula\",\"formulaId\":\"a00000000000013AAA\",\"formulaName\":\"Score\",\"anchorPath\":null,\"parameterValues\":null,\"displayLabel\":\"Score\"}}],\"displayLabel\":\"source, score\"}},\"partnerCode\":{\"defaultValue\":\"hidden-partner\"}}",
+      "IsTemplate__c": true,
+      "IsActive__c": false,
+      "Id": "a00000000000014AAA"
+    }
+  ],
+  "QueryFilter__c": [
+    {
+      "AudienceFilterObject__c": "a00000000000005AAA",
+      "ConditionNumber__c": 1,
+      "FilterFieldAPIName__c": "Amount__c",
+      "Operator__c": "Greater Than",
+      "Value__c": "10",
+      "ValueLong__c": "10",
+      "IsRelativeDate__c": false,
+      "IsValueList__c": false,
+      "Id": "a00000000000006AAA"
+    },
+    {
+      "AudienceFilterObject__c": "a00000000000005AAA",
+      "ConditionNumber__c": 2,
+      "FilterFieldAPIName__c": "Date__c",
+      "Operator__c": "Equal",
+      "Value__c": "THIS_YEAR",
+      "ValueLong__c": "THIS_YEAR",
+      "IsRelativeDate__c": true,
+      "IsValueList__c": false,
+      "Id": "a00000000000007AAA"
+    }
+  ]
+}

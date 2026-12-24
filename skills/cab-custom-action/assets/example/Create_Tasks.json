@@ -1,0 +1,30 @@
+{
+  "format": "cab-custom-action",
+  "schemaVersion": 1,
+  "apiName": "Create_Tasks",
+  "name": "Create tasks",
+  "description": "Creates a task for the owner of each contact.",
+  "successMessage": "The tasks were created.",
+  "audienceObject": "Contact",
+  "flow": {
+    "name": "Create_Contact_Tasks",
+    "inputs": [
+      {
+        "apiName": "contacts",
+        "dataType": "SObject",
+        "objectType": "Contact",
+        "audienceRecords": true
+      },
+      {
+        "apiName": "taskSubject",
+        "label": "Task subject",
+        "dataType": "String",
+        "value": "Call this contact"
+      }
+    ]
+  },
+  "batchSize": 200,
+  "recordFields": [
+    "OwnerId"
+  ]
+}

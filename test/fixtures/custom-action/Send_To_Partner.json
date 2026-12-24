@@ -1,0 +1,171 @@
+{
+  "format": "cab-custom-action",
+  "schemaVersion": 1,
+  "apiName": "Send_To_Partner",
+  "name": "Send to partner",
+  "description": "Sends the audience to the partner system.",
+  "successMessage": "The members were sent.",
+  "audienceObject": "Contact",
+  "apex": {
+    "class": "SendToPartner",
+    "changesOnly": true
+  },
+  "batchSize": 200,
+  "requiredPermission": "Send_To_Partner",
+  "recordFields": [
+    "Email"
+  ],
+  "form": {
+    "sections": [
+      {
+        "id": "main",
+        "title": "Message",
+        "collapsedByDefault": false
+      }
+    ],
+    "inputs": [
+      {
+        "apiName": "channel",
+        "label": "Channel",
+        "inputKind": "picklist",
+        "bindingPolicy": "fixedOnly",
+        "required": true,
+        "adminLocked": false,
+        "sectionId": "main",
+        "picklistOptions": [
+          {
+            "label": "Email",
+            "value": "email"
+          },
+          {
+            "label": "Letter",
+            "value": "letter"
+          }
+        ],
+        "defaultValue": "email"
+      },
+      {
+        "apiName": "subject",
+        "label": "Subject",
+        "inputKind": "text",
+        "bindingPolicy": "fixedOnly",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": "main",
+        "visibleWhen": {
+          "inputApiName": "channel",
+          "operator": "equals",
+          "value": "email"
+        }
+      },
+      {
+        "apiName": "score",
+        "label": "Score",
+        "inputKind": "decimal",
+        "bindingPolicy": "fixedOrData",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": "main",
+        "defaultBinding": {
+          "kind": "dataFormula",
+          "formula": "Contact.Engagement_Score"
+        }
+      },
+      {
+        "apiName": "gifts",
+        "label": "Gifts",
+        "inputKind": "arrayObject",
+        "bindingPolicy": "dataOnly",
+        "required": false,
+        "adminLocked": true,
+        "sectionId": null,
+        "recordLimitDefault": 20,
+        "itemSchema": [
+          {
+            "key": "amount",
+            "label": "Amount",
+            "dataType": "decimal",
+            "required": true
+          }
+        ],
+        "defaultBinding": {
+          "kind": "arrayObject",
+          "attribute": "Contact.Recent_Gifts",
+          "recordLimit": 20,
+          "parameterValues": {
+            "minimum": "50"
+          },
+          "mappings": [
+            {
+              "key": "amount",
+              "dataType": "decimal",
+              "sourceKind": "field",
+              "fieldAPIName": "Amount__c"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "dataStudio": {
+    "attributes": [
+      {
+        "key": "Contact.Recent_Gifts",
+        "name": "Recent gifts",
+        "startObject": "Contact",
+        "kind": "RelatedList",
+        "steps": [
+          {
+            "object": "Gift__c",
+            "direction": "child",
+            "lookupField": "Contact__c",
+            "relationship": "Gifts__r",
+            "sortField": "Date__c",
+            "sortDescending": true,
+            "filterLogic": "all",
+            "conditions": [
+              {
+                "number": 1,
+                "field": "Amount__c",
+                "operator": "Greater Than or Equal",
+                "value": "10",
+                "parameter": {
+                  "key": "minimum",
+                  "label": "Minimum amount"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "Contact.Total_Gifts",
+        "name": "Total gifts",
+        "startObject": "Contact",
+        "kind": "Rollup",
+        "aggregateFunction": "SUM",
+        "aggregateField": "Amount__c",
+        "steps": [
+          {
+            "object": "Gift__c",
+            "direction": "child",
+            "lookupField": "Contact__c",
+            "relationship": "Gifts__r",
+            "sortField": "Date__c",
+            "sortDescending": true
+          }
+        ]
+      }
+    ],
+    "formulas": [
+      {
+        "key": "Contact.Engagement_Score",
+        "name": "Engagement score",
+        "object": "Contact",
+        "expression": "ROUND([Total_Gifts] / 100, 2)",
+        "returnType": "Number",
+        "treatBlankAsZero": true
+      }
+    ]
+  }
+}

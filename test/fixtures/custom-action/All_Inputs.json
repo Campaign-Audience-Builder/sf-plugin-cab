@@ -1,0 +1,309 @@
+{
+  "format": "cab-custom-action",
+  "schemaVersion": 1,
+  "apiName": "All_Inputs",
+  "name": "All inputs",
+  "audienceObject": "Contact",
+  "apex": {
+    "class": "AllInputs",
+    "changesOnly": false
+  },
+  "form": {
+    "sections": [
+      {
+        "id": "extra",
+        "title": "Extra",
+        "collapsedByDefault": true
+      }
+    ],
+    "inputs": [
+      {
+        "apiName": "channel",
+        "label": "Channel",
+        "helpText": "How the member gets the message.",
+        "inputKind": "picklist",
+        "bindingPolicy": "fixedOnly",
+        "required": true,
+        "adminLocked": false,
+        "sectionId": null,
+        "allowExclude": true,
+        "picklistOptions": [
+          {
+            "label": "Email",
+            "value": "email"
+          },
+          {
+            "label": "Letter",
+            "value": "letter"
+          }
+        ]
+      },
+      {
+        "apiName": "urgent",
+        "label": "Urgent",
+        "inputKind": "boolean",
+        "bindingPolicy": "fixedOnly",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": null,
+        "defaultValue": "false"
+      },
+      {
+        "apiName": "note",
+        "label": "Note",
+        "inputKind": "longText",
+        "bindingPolicy": "fixedOnly",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": "extra",
+        "visibleWhen": {
+          "logic": "custom",
+          "customLogic": "1 OR (2 AND (NOT 3))",
+          "conditions": [
+            {
+              "inputApiName": "channel",
+              "operator": "equals",
+              "value": "letter"
+            },
+            {
+              "inputApiName": "urgent",
+              "operator": "isSet",
+              "value": ""
+            },
+            {
+              "inputApiName": "urgent",
+              "operator": "equals",
+              "value": "false"
+            }
+          ]
+        }
+      },
+      {
+        "apiName": "email",
+        "label": "Email",
+        "inputKind": "text",
+        "bindingPolicy": "fixedOrData",
+        "required": true,
+        "adminLocked": false,
+        "sectionId": null,
+        "defaultBinding": {
+          "kind": "recordField",
+          "fieldPath": "Account.Owner.Email"
+        }
+      },
+      {
+        "apiName": "lastGift",
+        "label": "Last gift",
+        "inputKind": "date",
+        "bindingPolicy": "dataOnly",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": null,
+        "defaultBinding": {
+          "kind": "dataAttribute",
+          "attribute": "Account.Gifts_Of_Main_Contact",
+          "fieldAPIName": "Date__c",
+          "recordPosition": 2,
+          "anchorPath": "Account",
+          "parameterValues": {
+            "minimum": "50"
+          }
+        }
+      },
+      {
+        "apiName": "amounts",
+        "label": "Amounts",
+        "inputKind": "arrayScalar",
+        "bindingPolicy": "fixedOrData",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": null,
+        "recordLimitDefault": 20,
+        "defaultBinding": {
+          "kind": "arrayScalar",
+          "mode": "relatedList",
+          "attribute": "Contact.Recent_Gifts",
+          "fieldAPIName": "Amount__c",
+          "recordLimit": 5
+        }
+      },
+      {
+        "apiName": "tags",
+        "label": "Tags",
+        "inputKind": "arrayScalar",
+        "bindingPolicy": "fixedOrData",
+        "required": false,
+        "adminLocked": true,
+        "sectionId": null,
+        "recordLimitDefault": 20,
+        "defaultBinding": {
+          "kind": "arrayScalar",
+          "mode": "staticList",
+          "values": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "apiName": "headers",
+        "label": "Headers",
+        "inputKind": "keyValueMap",
+        "bindingPolicy": "fixedOrData",
+        "required": false,
+        "adminLocked": true,
+        "sectionId": null,
+        "defaultBinding": {
+          "kind": "keyValueMap",
+          "entries": [
+            {
+              "key": "source",
+              "binding": {
+                "kind": "fixed",
+                "dataType": "text",
+                "value": "hidden-source"
+              }
+            },
+            {
+              "key": "score",
+              "binding": {
+                "kind": "dataFormula",
+                "formula": "Contact.Score"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "apiName": "partnerCode",
+        "label": "Partner code",
+        "inputKind": "text",
+        "bindingPolicy": "fixedOnly",
+        "required": true,
+        "adminLocked": true,
+        "sectionId": null,
+        "defaultValue": "hidden-partner"
+      },
+      {
+        "apiName": "owner",
+        "label": "Owner",
+        "inputKind": "sobject",
+        "bindingPolicy": "fixedOnly",
+        "required": false,
+        "adminLocked": false,
+        "sectionId": null,
+        "sobjectType": "User"
+      }
+    ]
+  },
+  "dataStudio": {
+    "attributes": [
+      {
+        "key": "Account.Main_Contact",
+        "name": "Main contact",
+        "startObject": "Account",
+        "kind": "SingleRecord",
+        "steps": [
+          {
+            "object": "Contact",
+            "direction": "child",
+            "lookupField": "AccountId",
+            "relationship": "Contacts",
+            "sortDescending": true
+          }
+        ]
+      },
+      {
+        "key": "Account.Gifts_Of_Main_Contact",
+        "name": "Gifts of main contact",
+        "startObject": "Account",
+        "kind": "RelatedList",
+        "steps": [
+          {
+            "attribute": "Account.Main_Contact"
+          },
+          {
+            "object": "Gift__c",
+            "direction": "child",
+            "lookupField": "Contact__c",
+            "relationship": "Gifts__r",
+            "sortField": "Date__c",
+            "sortDescending": false,
+            "filterLogic": "custom",
+            "customFilterLogic": "1 OR 2",
+            "conditions": [
+              {
+                "number": 1,
+                "field": "Amount__c",
+                "operator": "Greater Than",
+                "value": "10",
+                "parameter": {
+                  "key": "minimum",
+                  "label": "Minimum",
+                  "helpText": "In euros."
+                }
+              },
+              {
+                "number": 2,
+                "field": "Date__c",
+                "operator": "Equal",
+                "value": "THIS_YEAR",
+                "relativeDate": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "Contact.Recent_Gifts",
+        "name": "Recent gifts",
+        "startObject": "Contact",
+        "kind": "RelatedList",
+        "steps": [
+          {
+            "object": "Gift__c",
+            "direction": "child",
+            "lookupField": "Contact__c",
+            "relationship": "Gifts__r",
+            "sortDescending": true
+          }
+        ]
+      },
+      {
+        "key": "Contact.Total",
+        "name": "Total",
+        "startObject": "Contact",
+        "kind": "Rollup",
+        "aggregateFunction": "SUM",
+        "aggregateField": "Amount__c",
+        "steps": [
+          {
+            "object": "Gift__c",
+            "direction": "child",
+            "lookupField": "Contact__c",
+            "relationship": "Gifts__r",
+            "sortDescending": true
+          }
+        ]
+      }
+    ],
+    "formulas": [
+      {
+        "key": "Contact.Base",
+        "name": "Base",
+        "object": "Contact",
+        "expression": "[Total] / 2",
+        "returnType": "Number",
+        "treatBlankAsZero": true
+      },
+      {
+        "key": "Contact.Score",
+        "name": "Score",
+        "object": "Contact",
+        "expression": "{Base} + IF([Total] > 1, 1, 0) & \"[Not_A_Reference]\"",
+        "returnType": "Text",
+        "treatBlankAsZero": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "AudienceFilterObject__c": [
+    {
+      "IsDataAttribute__c": true,
+      "SObjectName__c": "Contact",
+      "Label__c": "Recent gifts",
+      "Description__c": null,
+      "DataAttributeKind__c": "RelatedList",
+      "RollupFunction__c": null,
+      "RollupField__c": null,
+      "UniqueName__c": "Contact.Recent_Gifts",
+      "Id": "a00000000000001AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000001AAA",
+      "DataAttributeStepNumber__c": 1,
+      "SObjectName__c": "Gift__c",
+      "IsParentFilter__c": false,
+      "LookupFieldName__c": "Contact__c",
+      "RelationshipName__c": "Gifts__r",
+      "DataAttributeSortField__c": "Date__c",
+      "DataAttributeSortDescending__c": true,
+      "DataAttributeAllRecords__c": false,
+      "FilterLogic__c": "all",
+      "CustomFilterLogic__c": null,
+      "CustomFilterLogicLong__c": null,
+      "DataAttributeParameters__c": "[{\"conditionNumber\":1,\"key\":\"minimum\",\"label\":\"Minimum amount\",\"helpText\":null}]",
+      "Id": "a00000000000002AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "SObjectName__c": "Contact",
+      "Label__c": "Total gifts",
+      "Description__c": null,
+      "DataAttributeKind__c": "Rollup",
+      "RollupFunction__c": "SUM",
+      "RollupField__c": "Amount__c",
+      "UniqueName__c": "Contact.Total_Gifts",
+      "Id": "a00000000000004AAA"
+    },
+    {
+      "IsDataAttribute__c": true,
+      "DataAttribute__c": "a00000000000004AAA",
+      "DataAttributeStepNumber__c": 1,
+      "SObjectName__c": "Gift__c",
+      "IsParentFilter__c": false,
+      "LookupFieldName__c": "Contact__c",
+      "RelationshipName__c": "Gifts__r",
+      "DataAttributeSortField__c": "Date__c",
+      "DataAttributeSortDescending__c": true,
+      "DataAttributeAllRecords__c": false,
+      "FilterLogic__c": "none",
+      "CustomFilterLogic__c": null,
+      "CustomFilterLogicLong__c": null,
+      "DataAttributeParameters__c": null,
+      "Id": "a00000000000005AAA"
+    }
+  ],
+  "DataFormula__c": [
+    {
+      "Name": "Engagement score",
+      "UniqueName__c": "Contact.Engagement_Score",
+      "SObjectName__c": "Contact",
+      "Description__c": null,
+      "Expression__c": "ROUND([Total_Gifts] / 100, 2)",
+      "ReturnType__c": "Number",
+      "TreatBlankAsZero__c": true,
+      "Id": "a00000000000006AAA"
+    }
+  ],
+  "FinalActionInput__c": [
+    {
+      "InputDeveloperName__c": "channel",
+      "Label__c": "Channel",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "email",
+      "BindingConfig__c": "{\"kind\":\"fixed\",\"dataType\":\"picklist\",\"value\":\"email\"}",
+      "FinalAction__c": "a00000000000007AAA",
+      "Id": "a00000000000008AAA"
+    },
+    {
+      "InputDeveloperName__c": "subject",
+      "Label__c": "Subject",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": null,
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000007AAA",
+      "Id": "a00000000000009AAA"
+    },
+    {
+      "InputDeveloperName__c": "score",
+      "Label__c": "Score",
+      "DataType__c": "Number",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "Engagement score",
+      "BindingConfig__c": "{\"kind\":\"dataFormula\",\"formulaId\":\"a00000000000006AAA\",\"formulaName\":\"Engagement score\",\"anchorPath\":null,\"parameterValues\":null,\"displayLabel\":\"Engagement score\"}",
+      "FinalAction__c": "a00000000000007AAA",
+      "Id": "a00000000000010AAA"
+    }
+  ],
+  "FinalActionResultIncludedField__c": [
+    {
+      "FieldDeveloperName__c": "Email",
+      "FinalAction__c": "a00000000000007AAA",
+      "Id": "a00000000000011AAA"
+    }
+  ],
+  "FinalAction__c": [
+    {
+      "Name": "Send to partner",
+      "ApiName__c": "Send_To_Partner",
+      "Description__c": "Sends the audience to the partner system.",
+      "SuccessMessage__c": "The members were sent.",
+      "BatchSize__c": 200,
+      "AudienceObject__c": "Contact",
+      "MetadataType__c": "Apex",
+      "MetadataApiName__c": "SendToPartner",
+      "CustomPermissionName__c": "Send_To_Partner",
+      "InputSchema__c": "{\"version\":1,\"sections\":[{\"id\":\"main\",\"title\":\"Message\",\"collapsedByDefault\":false}],\"inputs\":[{\"apiName\":\"channel\",\"label\":\"Channel\",\"helpText\":null,\"inputKind\":\"picklist\",\"bindingPolicy\":\"fixedOnly\",\"required\":true,\"adminLocked\":false,\"sectionId\":\"main\",\"picklistOptions\":[{\"label\":\"Email\",\"value\":\"email\"},{\"label\":\"Letter\",\"value\":\"letter\"}],\"defaultValue\":\"email\"},{\"apiName\":\"subject\",\"label\":\"Subject\",\"helpText\":null,\"inputKind\":\"text\",\"bindingPolicy\":\"fixedOnly\",\"required\":false,\"adminLocked\":false,\"sectionId\":\"main\",\"visibleWhen\":{\"inputApiName\":\"channel\",\"operator\":\"equals\",\"value\":\"email\"}},{\"apiName\":\"score\",\"label\":\"Score\",\"helpText\":null,\"inputKind\":\"decimal\",\"bindingPolicy\":\"fixedOrData\",\"required\":false,\"adminLocked\":false,\"sectionId\":\"main\",\"defaultBinding\":{\"kind\":\"dataFormula\",\"formulaId\":\"a00000000000006AAA\",\"formulaName\":\"Engagement score\",\"anchorPath\":null,\"parameterValues\":null,\"displayLabel\":\"Engagement score\"}},{\"apiName\":\"gifts\",\"label\":\"Gifts\",\"helpText\":null,\"inputKind\":\"arrayObject\",\"bindingPolicy\":\"dataOnly\",\"required\":false,\"adminLocked\":true,\"sectionId\":null,\"recordLimitDefault\":20,\"itemSchema\":[{\"key\":\"amount\",\"label\":\"Amount\",\"dataType\":\"decimal\",\"required\":true}]}]}",
+      "LockedDefaults__c": "{\"gifts\":{\"defaultBinding\":{\"kind\":\"arrayObject\",\"attributeId\":\"a00000000000001AAA\",\"attributeName\":\"Recent gifts\",\"targetObject\":\"Gift__c\",\"recordLimit\":20,\"anchorPath\":null,\"parameterValues\":\"{\\\"minimum\\\":\\\"50\\\"}\",\"mappings\":[{\"key\":\"amount\",\"dataType\":\"decimal\",\"sourceKind\":\"field\",\"fieldAPIName\":\"Amount__c\",\"fieldLabel\":\"Amount\",\"fixedValue\":\"\"}]}}}",
+      "IsTemplate__c": true,
+      "IsActive__c": false,
+      "Id": "a00000000000007AAA"
+    }
+  ],
+  "QueryFilter__c": [
+    {
+      "AudienceFilterObject__c": "a00000000000002AAA",
+      "ConditionNumber__c": 1,
+      "FilterFieldAPIName__c": "Amount__c",
+      "Operator__c": "Greater Than or Equal",
+      "Value__c": "10",
+      "ValueLong__c": "10",
+      "IsRelativeDate__c": false,
+      "IsValueList__c": false,
+      "Id": "a00000000000003AAA"
+    }
+  ]
+}
