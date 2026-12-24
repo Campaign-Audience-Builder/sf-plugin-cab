@@ -78,6 +78,18 @@ describe('custom action format', () => {
       },
       /conditions: the list has more than 20 items/,
     ],
+    ['a picklist without options', (f) => delete input(f, 'channel').picklistOptions, /needs one option or more/],
+    ['a picklist with no option', (f) => (input(f, 'channel').picklistOptions = []), /needs one option or more/],
+    [
+      'an option without a label',
+      (f) => (input(f, 'channel').picklistOptions = [{ label: ' ', value: 'email' }]),
+      /picklistOptions\[0\]\.label: the text does not have the correct format/,
+    ],
+    [
+      'an option without a value',
+      (f) => (input(f, 'channel').picklistOptions = [{ label: 'Email', value: '' }]),
+      /picklistOptions\[0\]\.value: the text is empty/,
+    ],
   ];
   for (const [name, change, expected] of both) {
     it(`refuses ${name} in the reader and in the JSON Schema`, () => {
@@ -88,6 +100,62 @@ describe('custom action format', () => {
     });
   }
 
+  // The limits of the import in CAB Setup: a file that one side accepts must also work on the other side.
+  const parameter = (file: ActionFile): Record<string, unknown> => {
+    const step = file.dataStudio!.attributes[0].steps[0] as { conditions: Array<Record<string, unknown>> };
+    return step.conditions[0].parameter as Record<string, unknown>;
+  };
+  const limits: Array<[string, number, (file: ActionFile, text: string) => unknown]> = [
+    ['the description', 15_000, (f, text) => (f.description = text)],
+    ['the label of an input', 80, (f, text) => (input(f, 'subject').label = text)],
+    ['the name of an input', 85, (f, text) => (input(f, 'subject').apiName = text)],
+    ['the help text of an input', 32_768, (f, text) => (input(f, 'subject').helpText = text)],
+    ['the label of a parameter', 80, (f, text) => (parameter(f).label = text)],
+    ['the help text of a parameter', 255, (f, text) => (parameter(f).helpText = text)],
+    ['a record field', 90, (f, text) => (f.recordFields = [text])],
+  ];
+  for (const [name, max, change] of limits) {
+    it(`accepts ${max} characters for ${name}, and not more`, () => {
+      const file = load('Send_To_Partner');
+      change(file, 'a'.repeat(max));
+      expect(fileProblems(file)).to.deep.equal([]);
+      expect(validate(file)).to.equal(true);
+      const tooLong = load('Send_To_Partner');
+      change(tooLong, 'a'.repeat(max + 1));
+      expect(fileProblems(tooLong).join('\n')).to.include(`The maximum is ${max}.`);
+      expect(validate(tooLong)).to.equal(false);
+    });
+  }
+
+  it('accepts 85 characters for a flow variable, and not more', () => {
+    const file = load('Notify_Owners');
+    file.flow!.inputs[1].apiName = 'a'.repeat(85);
+    expect(fileProblems(file)).to.deep.equal([]);
+    file.flow!.inputs[1].apiName = 'a'.repeat(86);
+    expect(fileProblems(file).join('\n')).to.include('The maximum is 85.');
+    expect(validate(file)).to.equal(false);
+  });
+
+  it('accepts the condition number 999, and not a higher number', () => {
+    const file = load('Send_To_Partner');
+    const step = file.dataStudio!.attributes[0].steps[0] as { conditions: Array<{ number: number }> };
+    step.conditions[0].number = 999;
+    expect(fileProblems(file)).to.deep.equal([]);
+    expect(validate(file)).to.equal(true);
+    step.conditions[0].number = 1000;
+    expect(fileProblems(file).join('\n')).to.include('expected a whole number from 1 to 999');
+    expect(validate(file)).to.equal(false);
+  });
+
+  it('accepts a hidden picklist without options, and options that differ only in case', () => {
+    const file = load('Send_To_Partner');
+    Object.assign(input(file, 'subject'), { inputKind: 'picklist', adminLocked: true, visibleWhen: undefined });
+    delete input(file, 'subject').visibleWhen;
+    (input(file, 'channel').picklistOptions as unknown[]).push({ label: 'Email 2', value: 'EMAIL' });
+    expect(fileProblems(file)).to.deep.equal([]);
+    expect(validate(file), JSON.stringify(validate.errors)).to.equal(true);
+  });
+
   const readerOnly: Array<[string, Change, RegExp]> = [
     [
       'two inputs with one name',
@@ -96,6 +164,11 @@ describe('custom action format', () => {
     ],
     ['a reserved name', (f) => (input(f, 'subject').apiName = 'batch_size'), /uses the name "batch_size" itself/],
     ['an unknown section', (f) => (input(f, 'subject').sectionId = 'x'), /the form has no section "x"/],
+    [
+      'two options with one value',
+      (f) => (input(f, 'channel').picklistOptions as unknown[]).push({ label: 'Again', value: ' email ' }),
+      /picklistOptions\[2\]\.value: this value occurs more than one time/,
+    ],
     ['a value that is no option', (f) => (input(f, 'channel').defaultValue = 'fax'), /not one of the options/],
     [
       'a rule with an unknown option',

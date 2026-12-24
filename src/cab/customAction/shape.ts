@@ -17,6 +17,8 @@ export type Shape =
       optional?: Record<string, Shape>;
       order: string[];
       about?: string;
+      /** Only for the JSON Schema: a rule between keys. The reader checks this rule itself. */
+      rule?: Record<string, unknown>;
     }
   | { type: 'oneOf'; pick: (value: Record<string, unknown>) => number; of: Shape[]; about?: string };
 
@@ -31,9 +33,10 @@ export function object(
   required: Record<string, Shape>,
   optional: Record<string, Shape> = {},
   order: string[] = [...Object.keys(required), ...Object.keys(optional)],
-  about?: string
+  about?: string,
+  rule?: JsonObject
 ): Shape {
-  return { type: 'object', required, optional, order, about };
+  return { type: 'object', required, optional, order, about, rule };
 }
 
 const key = (path: string, name: string): string =>
@@ -193,6 +196,7 @@ export function toJsonSchema(shape: Shape): JsonObject {
         properties: Object.fromEntries(
           shape.order.map((name) => [name, toJsonSchema(shape.required[name] ?? shape.optional![name])])
         ),
+        ...shape.rule,
       };
     case 'oneOf':
       return { ...about, oneOf: shape.of.map(toJsonSchema) };

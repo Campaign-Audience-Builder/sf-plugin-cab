@@ -75,6 +75,7 @@ If CAB Setup has no import, the CAB version is too old. Install the current vers
 
 - The file includes each Data Studio item that the action uses.
 - The import finds an item by its key, for example `Contact.Recent_Gifts`. It creates a missing item after a "yes".
+- One import in CAB Setup can create a maximum of 20 new items. For more items, use the CLI.
 - The import never changes an item that exists. If the definition is different, the command asks if the action can use the item of the org.
 - If an item does not fit, for example because it has a different kind, the import stops for this action. Create a new item with a different key in the sandbox, and use it in the action.
 

@@ -27,11 +27,12 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 80
+      "maxLength": 80,
+      "pattern": "\\S"
     },
     "description": {
       "type": "string",
-      "maxLength": 32768
+      "maxLength": 15000
     },
     "successMessage": {
       "type": "string",
@@ -94,7 +95,7 @@
               "apiName": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 80,
+                "maxLength": 85,
                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
               },
               "label": {
@@ -150,7 +151,7 @@
       "items": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 255,
+        "maxLength": 90,
         "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
       }
     },
@@ -176,7 +177,8 @@
               "id": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 80
+                "maxLength": 80,
+                "pattern": "\\S"
               },
               "title": {
                 "type": "string",
@@ -202,17 +204,18 @@
               "apiName": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 80,
+                "maxLength": 85,
                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
               },
               "label": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 255
+                "maxLength": 80,
+                "pattern": "\\S"
               },
               "helpText": {
                 "type": "string",
-                "maxLength": 5000
+                "maxLength": 32768
               },
               "inputKind": {
                 "type": "string",
@@ -252,7 +255,8 @@
                   {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "pattern": "\\S"
                   },
                   {
                     "type": "null"
@@ -270,7 +274,7 @@
                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
               },
               "picklistOptions": {
-                "description": "For kind picklist.",
+                "description": "For kind picklist. An input that is not hidden needs one option or more. Each value occurs one time.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -282,11 +286,15 @@
                   "properties": {
                     "label": {
                       "type": "string",
-                      "maxLength": 255
+                      "minLength": 1,
+                      "maxLength": 255,
+                      "pattern": "\\S"
                     },
                     "value": {
                       "type": "string",
-                      "maxLength": 255
+                      "minLength": 1,
+                      "maxLength": 255,
+                      "pattern": "\\S"
                     }
                   }
                 }
@@ -312,7 +320,8 @@
                     "key": {
                       "type": "string",
                       "minLength": 1,
-                      "maxLength": 80
+                      "maxLength": 80,
+                      "pattern": "\\S"
                     },
                     "label": {
                       "type": "string",
@@ -561,7 +570,8 @@
                             "key": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 80
+                              "maxLength": 80,
+                              "pattern": "\\S"
                             },
                             "dataType": {
                               "type": "string",
@@ -621,7 +631,8 @@
                             "key": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 255
+                              "maxLength": 255,
+                              "pattern": "\\S"
                             },
                             "binding": {
                               "oneOf": [
@@ -780,7 +791,7 @@
                       "inputApiName": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 80,
+                        "maxLength": 85,
                         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                       },
                       "operator": {
@@ -832,7 +843,7 @@
                             "inputApiName": {
                               "type": "string",
                               "minLength": 1,
-                              "maxLength": 80,
+                              "maxLength": 85,
                               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                             },
                             "operator": {
@@ -857,6 +868,31 @@
                   }
                 ]
               }
+            },
+            "if": {
+              "properties": {
+                "inputKind": {
+                  "const": "picklist"
+                },
+                "adminLocked": {
+                  "not": {
+                    "const": true
+                  }
+                }
+              },
+              "required": [
+                "inputKind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "picklistOptions": {
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "picklistOptions"
+              ]
             }
           }
         }
@@ -894,7 +930,8 @@
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 80
+                "maxLength": 80,
+                "pattern": "\\S"
               },
               "description": {
                 "type": "string",
@@ -1026,7 +1063,7 @@
                               "number": {
                                 "type": "integer",
                                 "minimum": 1,
-                                "maximum": 100
+                                "maximum": 999
                               },
                               "field": {
                                 "type": "string",
@@ -1082,11 +1119,11 @@
                                   },
                                   "label": {
                                     "type": "string",
-                                    "maxLength": 255
+                                    "maxLength": 80
                                   },
                                   "helpText": {
                                     "type": "string",
-                                    "maxLength": 1000
+                                    "maxLength": 255
                                   }
                                 }
                               }
@@ -1126,7 +1163,8 @@
               "name": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 80
+                "maxLength": 80,
+                "pattern": "\\S"
               },
               "description": {
                 "type": "string",
@@ -1142,7 +1180,8 @@
                 "description": "Use [Attribute_Name] and {Formula_Name} for other items of the same object.",
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 3900
+                "maxLength": 3900,
+                "pattern": "\\S"
               },
               "returnType": {
                 "type": "string",

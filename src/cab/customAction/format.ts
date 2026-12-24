@@ -180,6 +180,16 @@ function defaultValueProblems(input: FormInput, path: string): string[] {
   return wrong ? [`${path}: ${wrong}`] : [];
 }
 
+/** A user must be able to select a value. As in CAB, "a" and "A" are two values. */
+function optionProblems(input: FormInput, path: string): string[] {
+  if (input.inputKind !== 'picklist' || input.adminLocked) return [];
+  const values = (input.picklistOptions ?? []).map((o) => o.value.trim());
+  if (!values.length) return [`${path}: a picklist needs one option or more.`];
+  return values.flatMap((value, i) =>
+    values.indexOf(value) < i ? [`${path}[${i}].value: this value occurs more than one time.`] : []
+  );
+}
+
 function inputProblems(input: FormInput, path: string): string[] {
   const out: string[] = [];
   const kind = input.inputKind;
@@ -196,7 +206,7 @@ function inputProblems(input: FormInput, path: string): string[] {
   if (only && input.bindingPolicy && input.bindingPolicy !== only)
     out.push(`${path}.bindingPolicy: an input of kind ${kind} always has the policy "${only}".`);
 
-  out.push(...defaultValueProblems(input, `${path}.defaultValue`));
+  out.push(...optionProblems(input, `${path}.picklistOptions`), ...defaultValueProblems(input, `${path}.defaultValue`));
   if (input.defaultBinding) out.push(...bindingProblems(input, input.defaultBinding, `${path}.defaultBinding`));
   // An import names a missing record itself, because the target org can have it.
   if (input.adminLocked && input.required && kind !== 'sobject' && !input.defaultValue && !input.defaultBinding)

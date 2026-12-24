@@ -565,7 +565,7 @@ export function toRecords(
         checkLength(bindingText, `The default of "${input.apiName}"`);
         inputs.push({
           InputDeveloperName__c: input.apiName,
-          Label__c: input.label.slice(0, 80),
+          Label__c: input.label,
           DataType__c: ROW_TYPES[input.inputKind] ?? 'String',
           SObjectType__c: input.sobjectType ?? null,
           IsCollection__c: input.inputKind === 'arrayScalar' || input.inputKind === 'arrayObject',

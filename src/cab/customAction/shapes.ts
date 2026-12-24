@@ -6,6 +6,8 @@ import {
   FLOW_DATA_TYPES,
   FORMAT,
   INPUT_KINDS,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_FORM_LENGTH,
   MAX_VALUE_LENGTH,
   RETURN_TYPES,
   SCALAR_KINDS,
@@ -18,9 +20,11 @@ const API_NAME = '^[A-Za-z][A-Za-z0-9_]*$';
 const PATH = '^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$';
 
 const text = (max: number, about?: string): Shape => ({ type: 'string', max, about });
-const required = (max: number, about?: string): Shape => ({ type: 'string', min: 1, max, about });
+const required = (max: number, about?: string): Shape => ({ type: 'string', min: 1, max, pattern: '\\S', about });
 const apiName = (max: number, about?: string): Shape => ({ type: 'string', min: 1, max, pattern: API_NAME, about });
-const path = (about?: string): Shape => ({ type: 'string', min: 1, max: 255, pattern: PATH, about });
+const path = (about?: string, max = 255): Shape => ({ type: 'string', min: 1, max, pattern: PATH, about });
+/** The name of an input in the form or of a variable in the flow. */
+const inputName: Shape = apiName(85);
 const oneOf = (values: readonly string[], about?: string): Shape => ({ type: 'string', values, about });
 const flag = (about?: string): Shape => ({ type: 'boolean', about });
 const list = (of: Shape, about?: string, limits: { min?: number; max?: number } = {}): Shape => ({
@@ -123,7 +127,7 @@ const binding: Shape = {
 };
 
 const condition = object(
-  { inputApiName: apiName(80), operator: oneOf(['equals', 'notEquals', 'isSet', 'isEmpty']) },
+  { inputApiName: inputName, operator: oneOf(['equals', 'notEquals', 'isSet', 'isEmpty']) },
   { value: text(MAX_VALUE_LENGTH) }
 );
 const visibleWhen: Shape = {
@@ -141,16 +145,19 @@ const visibleWhen: Shape = {
 };
 
 const formInput = object(
-  { apiName: apiName(80), label: required(255), inputKind: oneOf(INPUT_KINDS) },
+  { apiName: inputName, label: required(80), inputKind: oneOf(INPUT_KINDS) },
   {
-    helpText: text(MAX_VALUE_LENGTH),
+    helpText: text(MAX_FORM_LENGTH),
     bindingPolicy: oneOf(BINDING_POLICIES, 'Who gives the value: a person (fixedOnly), data (dataOnly), or both.'),
     required: flag(),
     adminLocked: flag('A hidden input. Only the default gives its value. Do not store passwords here.'),
     sectionId: { type: 'nullable', of: required(80) },
     allowExclude: flag(),
     sobjectType: apiName(90, 'For kind sobject: the object of the record.'),
-    picklistOptions: list(object({ label: text(255), value: text(255) }), 'For kind picklist.'),
+    picklistOptions: list(
+      object({ label: required(255), value: required(255) }),
+      'For kind picklist. An input that is not hidden needs one option or more. Each value occurs one time.'
+    ),
     recordLimitDefault: recordLimit,
     itemSchema: list(
       object({ key: required(80), label: text(255), dataType: oneOf(SCALAR_KINDS) }, { required: flag() }),
@@ -177,7 +184,16 @@ const formInput = object(
     'defaultValue',
     'defaultBinding',
     'visibleWhen',
-  ]
+  ],
+  undefined,
+  // The reader has this rule in inputProblems (format.ts), with the rule for repeated values.
+  {
+    if: {
+      properties: { inputKind: { const: 'picklist' }, adminLocked: { not: { const: true } } },
+      required: ['inputKind'],
+    },
+    then: { properties: { picklistOptions: { minItems: 1 } }, required: ['picklistOptions'] },
+  }
 );
 const form = object(
   {
@@ -194,7 +210,7 @@ const flow = object(
     name: apiName(85, 'API name of the active autolaunched flow.'),
     inputs: list(
       object(
-        { apiName: apiName(80), dataType: oneOf(FLOW_DATA_TYPES) },
+        { apiName: inputName, dataType: oneOf(FLOW_DATA_TYPES) },
         {
           label: text(80),
           objectType: apiName(90, 'For data type SObject.'),
@@ -225,14 +241,14 @@ const apex = object(
 );
 
 const attributeCondition = object(
-  { number: { type: 'integer', min: 1, max: 100 }, field: path(), operator: oneOf(FILTER_OPERATORS) },
+  { number: { type: 'integer', min: 1, max: 999 }, field: path(), operator: oneOf(FILTER_OPERATORS) },
   {
     value: text(32_768),
     relativeDate: flag(),
     valueList: flag(),
     parameter: object(
-      { key: apiName(80), label: text(255) },
-      { helpText: text(1000) },
+      { key: apiName(80), label: text(80) },
+      { helpText: text(255) },
       undefined,
       'The value comes from each use of the attribute.'
     ),
@@ -293,13 +309,13 @@ export const FILE_SHAPE = object(
     audienceObject: apiName(80, 'For example Contact, Lead, or Account.'),
   },
   {
-    description: text(32_768),
+    description: text(MAX_DESCRIPTION_LENGTH),
     successMessage: text(255),
     apex,
     flow,
     batchSize: { type: 'integer', min: 1, max: 2000 },
     requiredPermission: apiName(85, 'API name of the custom permission that a user needs for the action.'),
-    recordFields: list(path(), 'The fields of the audience object that the action reads.'),
+    recordFields: list(path(undefined, 90), 'The fields of the audience object that the action reads.'),
     form,
     dataStudio: object(
       { attributes: list(attribute), formulas: list(formula) },

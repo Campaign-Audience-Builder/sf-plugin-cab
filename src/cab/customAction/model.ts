@@ -3,6 +3,7 @@ export const FORMAT = 'cab-custom-action';
 export const SCHEMA_VERSION = 1;
 export const MAX_FILE_BYTES = 256 * 1024;
 export const MAX_FORM_LENGTH = 32_768;
+export const MAX_DESCRIPTION_LENGTH = 15_000;
 export const MAX_VALUE_LENGTH = 5000;
 
 export const INPUT_KINDS = [

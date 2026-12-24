@@ -11,7 +11,7 @@ The file has no record Ids, no org name, and no date. All default values are tex
 | `format`, `schemaVersion` | yes | Always `"cab-custom-action"` and `1` |
 | `apiName` | yes | Identifies the action in each org. Do not change it after the first import. |
 | `name` | yes | The name that users see |
-| `description`, `successMessage` | no | Texts for users |
+| `description`, `successMessage` | no | Texts for users. Maximum 15,000 and 255 characters. |
 | `audienceObject` | yes | For example `"Contact"` |
 | `apex` and `form` | Apex action | The class and the form |
 | `flow` | Flow action | The flow and its variables. See [flow-contract.md](flow-contract.md). |
@@ -30,8 +30,8 @@ The file does not say if the action is available. A new action is unavailable, u
 
 | Key of an input | Meaning |
 | --- | --- |
-| `apiName` | The name that the code uses |
-| `label`, `helpText` | Texts for users |
+| `apiName` | The name that the code uses. Maximum 85 characters. |
+| `label`, `helpText` | Texts for users. A label has a maximum of 80 characters. |
 | `inputKind` | See the next table |
 | `bindingPolicy` | `fixedOnly`: a person gives the value. `dataOnly`: Salesforce data gives the value. `fixedOrData`: both are possible. |
 | `required` | A person must give a value |
@@ -51,7 +51,7 @@ The file does not say if the action is available. A new action is unavailable, u
 | `date` | `getDate` | `"2027-01-31"` |
 | `datetime` | `getDatetime` | `"2027-01-31T09:00:00Z"` |
 | `boolean` | `getBoolean` | `"true"` or `"false"` |
-| `picklist` | `getString` | `picklistOptions`: list of `{ "label", "value" }` |
+| `picklist` | `getString` | `picklistOptions`: list of `{ "label", "value" }`. An input that users see needs one option or more. Each option needs a label and a value. Each value occurs one time. |
 | `sobject` | `getString` (a record Id) | `sobjectType`. The file cannot hold a default record. |
 | `arrayScalar` | `getList` | `recordLimitDefault` (1 to 200) |
 | `arrayObject` | `member.getRows` | `itemSchema`: list of `{ "key", "label", "dataType", "required" }`, and `recordLimitDefault` |
@@ -100,7 +100,7 @@ More conditions (maximum 20):
 
 ## Data Studio items
 
-`dataStudio` has two lists: `attributes` and `formulas`. It holds each item that the form uses, also through other items. It has no item that the form does not use.
+`dataStudio` has two lists: `attributes` and `formulas`. It holds each item that the form uses, also through other items. It has no item that the form does not use. One import in CAB Setup can create a maximum of 20 new items.
 
 A key is `<Object>.<API name>`, for example `Contact.Recent_Gifts`. The object is the start object of the item.
 
@@ -139,6 +139,8 @@ A key is `<Object>.<API name>`, for example `Contact.Recent_Gifts`. The object i
 - An attribute has 1 to 5 `steps`. Each step goes to a `parent` or `child` object. A step can also use another attribute: `{ "attribute": "Account.Main_Contact" }`.
 - `lookupField` is the lookup field between the two objects. For `child`, the field is on the child object.
 - The operators of a condition are different from the operators of `visibleWhen`. They are: `Equal`, `Not Equal`, `Less Than`, `Greater Than`, `Less Than or Equal`, `Greater Than or Equal`, `Is Null`, `Starts With`, `Ends With`, `Contains`, `Does Not Contain`, `Includes`, `Excludes`, `Between`, `Is Within`, `Is Not Within`.
+- `number` is a whole number from 1 to 999. `customFilterLogic` uses these numbers.
+- The `label` of a parameter has a maximum of 80 characters. The `helpText` has a maximum of 255.
 - With `"relativeDate": true`, `value` is a date word, for example `"THIS_YEAR"`.
 - A condition with a `parameter` gets its value from each use of the attribute (`parameterValues`).
 
