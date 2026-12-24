@@ -101,7 +101,7 @@ export class FakeOrg {
       orgName: 'Fake',
       isSandbox: true,
       isScratch: false,
-      cabVersion: '1.236.0',
+      cabVersion: '1.235.0',
       cabUnpackaged: false,
       schema: { ns, objects: new Map(objects.map((o) => [o, info(o, ns)])) },
       objectNames: new Set(Object.keys(DESCRIBES).map((o) => o.toLowerCase())),

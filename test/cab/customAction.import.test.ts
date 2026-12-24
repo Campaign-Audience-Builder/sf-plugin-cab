@@ -379,9 +379,9 @@ describe('custom action import and export', () => {
       new FakeOrg('lb__', { cabVersion, ...more }).cab;
 
     it('writes only to a CAB version whose triggers check the action', () => {
-      expect(checkWriteVersion(version('1.236.0'))).to.deep.equal([]);
+      expect(checkWriteVersion(version('1.235.0'))).to.deep.equal([]);
       expect(checkWriteVersion(version('2.0.0'))).to.deep.equal([]);
-      expect(() => checkWriteVersion(version('1.235.4'))).to.throw('This command needs CAB 1.236.0 or newer');
+      expect(() => checkWriteVersion(version('1.234.9'))).to.throw('This command needs CAB 1.235.0 or newer');
       expect(() => checkWriteVersion(version(null))).to.throw('is not known');
       expect(() => checkWriteVersion(version(null, { cabUnpackaged: true }))).to.throw('is not known');
       expect(checkWriteVersion(version(null, { cabUnpackaged: true, isScratch: true }))).to.have.length(1);

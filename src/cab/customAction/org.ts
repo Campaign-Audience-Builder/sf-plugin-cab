@@ -11,7 +11,7 @@ export const MIN_READ_VERSION = '1.235.0';
  * The first CAB version whose triggers check a Custom Action that an API client writes. An older version saves a
  * wrong form with no check, so the plugin does not write to it.
  */
-export const MIN_WRITE_VERSION = '1.236.0';
+export const MIN_WRITE_VERSION = '1.235.0';
 
 const ACTION_FIELDS = [
   'Name',

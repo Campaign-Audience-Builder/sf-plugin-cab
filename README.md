@@ -130,7 +130,7 @@ sf cab custom-action import -o prod --file custom-actions/Send_To_Partner.json -
 sf cab custom-action import -o prod --file custom-actions/Send_To_Partner.json
 ```
 
-`export` and `list` need CAB 1.235.0 or newer. `import` and `migrate` need CAB 1.236.0 or newer, because that version checks each Custom Action when it is saved.
+The commands need CAB 1.235.0 or newer. Older versions do not check a Custom Action when it is saved.
 
 - **Match**: a file is matched to an action by its **API name**. A match is updated. An action with no match is created.
 - **Availability**: a new action is unavailable, unless you use `--available`. An update keeps the setting of the org.

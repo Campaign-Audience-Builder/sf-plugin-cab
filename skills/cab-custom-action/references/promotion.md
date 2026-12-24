@@ -8,7 +8,7 @@ If the project has its own deployment process, use that process for the code.
 
 - The user confirmed the action in the sandbox.
 - The JSON file in version control is equal to the action in the sandbox. Export the action again with `--overwrite`, and look at the difference.
-- The production org has CAB 1.236.0 or newer. The commands `list` and `export` need CAB 1.235.0 or newer.
+- Both orgs have CAB 1.235.0 or newer.
 - The user of the import has the permission set `CampaignAudienceBuilderAdmin`. To create Data Studio items, the user also needs the CAB permission Manage Data Attributes.
 - The production org has the Named Credentials, the custom permission, the objects, and the fields that the action uses.
 
