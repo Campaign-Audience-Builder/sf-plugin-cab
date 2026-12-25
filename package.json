@@ -83,7 +83,7 @@
     "@types/node": "^18.19.130",
     "ajv": "^8.20.0",
     "eslint-plugin-sf-plugin": "^3.0.1",
-    "oclif": "^5.0.2",
+    "oclif": "^6.0.22",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   }
