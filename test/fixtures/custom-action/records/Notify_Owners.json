@@ -1,0 +1,62 @@
+{
+  "FinalActionInput__c": [
+    {
+      "InputDeveloperName__c": "contacts",
+      "Label__c": "contacts",
+      "DataType__c": "SObject",
+      "SObjectType__c": "Contact",
+      "IsCollection__c": true,
+      "Value__c": "AUDIENCE_RESULTS",
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000001AAA",
+      "Id": "a00000000000002AAA"
+    },
+    {
+      "InputDeveloperName__c": "taskSubject",
+      "Label__c": "Task subject",
+      "DataType__c": "String",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "Call this contact",
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000001AAA",
+      "Id": "a00000000000003AAA"
+    },
+    {
+      "InputDeveloperName__c": "dueInDays",
+      "Label__c": "Due in days",
+      "DataType__c": "Number",
+      "SObjectType__c": null,
+      "IsCollection__c": false,
+      "Value__c": "3",
+      "BindingConfig__c": null,
+      "FinalAction__c": "a00000000000001AAA",
+      "Id": "a00000000000004AAA"
+    }
+  ],
+  "FinalActionResultIncludedField__c": [
+    {
+      "FieldDeveloperName__c": "OwnerId",
+      "FinalAction__c": "a00000000000001AAA",
+      "Id": "a00000000000005AAA"
+    }
+  ],
+  "FinalAction__c": [
+    {
+      "Name": "Notify owners",
+      "ApiName__c": "Notify_Owners",
+      "Description__c": "Creates a task for the owner of each contact.",
+      "SuccessMessage__c": "The tasks were created.",
+      "BatchSize__c": 200,
+      "AudienceObject__c": "Contact",
+      "MetadataType__c": "Autolaunched Flow",
+      "MetadataApiName__c": "Notify_Contact_Owners",
+      "CustomPermissionName__c": null,
+      "InputSchema__c": null,
+      "LockedDefaults__c": null,
+      "IsTemplate__c": true,
+      "IsActive__c": false,
+      "Id": "a00000000000001AAA"
+    }
+  ]
+}

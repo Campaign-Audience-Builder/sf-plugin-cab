@@ -1,6 +1,6 @@
 {
   "name": "@campaign-audience-builder/sf-plugin-cab",
-  "description": "sf CLI plugin for admins to move Campaign Audience Builder audiences between Salesforce orgs",
+  "description": "sf CLI plugin for admins to move Campaign Audience Builder audiences and Custom Actions between Salesforce orgs",
   "version": "1.0.2",
   "author": "Campaign Audience Builder",
   "license": "Apache-2.0",
@@ -48,6 +48,9 @@
         "subtopics": {
           "audience": {
             "description": "List, export, import, and migrate Campaign Audience Builder audiences."
+          },
+          "custom-action": {
+            "description": "List, export, import, and migrate Campaign Audience Builder Custom Actions."
           }
         }
       }
@@ -68,7 +71,8 @@
     "test:only": "nyc mocha \"test/**/*.test.ts\"",
     "prepack": "npm run clean && npm run compile && oclif manifest && cp package-lock.json npm-shrinkwrap.json",
     "postpack": "rm -f oclif.manifest.json npm-shrinkwrap.json",
-    "check:pack": "node scripts/check-pack.mjs"
+    "check:pack": "node scripts/check-pack.mjs",
+    "schema": "npm run compile && node scripts/write-schema.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -77,6 +81,7 @@
     "@oclif/plugin-help": "^7.0.4",
     "@salesforce/dev-scripts": "^15.0.0",
     "@types/node": "^18.19.130",
+    "ajv": "^8.20.0",
     "eslint-plugin-sf-plugin": "^3.0.1",
     "oclif": "^5.0.2",
     "ts-node": "^10.9.2",

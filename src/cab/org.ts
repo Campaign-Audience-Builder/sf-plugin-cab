@@ -20,6 +20,8 @@ export type CabOrg = {
   isScratch: boolean;
   /** CAB package version, for example "1.121.0", or null when CAB is not installed as a package. */
   cabVersion: string | null;
+  /** True if the org shows that CAB is not a package, as in a CAB development org. False if this is not known. */
+  cabUnpackaged: boolean;
   schema: Schema;
   /** Lower-case API names of all objects in the org, from describe-global. */
   objectNames: Set<string>;
@@ -53,8 +55,8 @@ async function aliasFor(username: string): Promise<string | undefined> {
   }
 }
 
-async function readCabVersion(conn: Connection, ns: string): Promise<string | null> {
-  if (!ns) return null;
+async function readCabVersion(conn: Connection, ns: string): Promise<Pick<CabOrg, 'cabVersion' | 'cabUnpackaged'>> {
+  if (!ns) return { cabVersion: null, cabUnpackaged: true };
   try {
     const result = await conn.tooling.query<{
       SubscriberPackage: { NamespacePrefix: string };
@@ -64,12 +66,12 @@ async function readCabVersion(conn: Connection, ns: string): Promise<string | nu
         'SubscriberPackageVersion.MinorVersion, SubscriberPackageVersion.PatchVersion FROM InstalledSubscriberPackage'
     );
     const cab = result.records.find((r) => r.SubscriberPackage?.NamespacePrefix === ns.replace(/__$/, ''));
-    if (!cab) return null;
+    if (!cab) return { cabVersion: null, cabUnpackaged: true };
     const v = cab.SubscriberPackageVersion;
-    return `${v.MajorVersion}.${v.MinorVersion}.${v.PatchVersion}`;
+    return { cabVersion: `${v.MajorVersion}.${v.MinorVersion}.${v.PatchVersion}`, cabUnpackaged: false };
   } catch {
     // Without access to the Tooling API, the version is unknown. This is not an error.
-    return null;
+    return { cabVersion: null, cabUnpackaged: false };
   }
 }
 
@@ -101,7 +103,7 @@ export async function connectCab(org: Org, givenAlias?: string): Promise<CabOrg>
       messages.getMessage('error.notInstalled.action', [alias]),
     ]);
   }
-  const [schema, cabVersion] = await Promise.all([describeCandidates(conn, ns, objectNames), readCabVersion(conn, ns)]);
+  const [schema, version] = await Promise.all([describeCandidates(conn, ns, objectNames), readCabVersion(conn, ns)]);
   return {
     org,
     conn,
@@ -111,7 +113,7 @@ export async function connectCab(org: Org, givenAlias?: string): Promise<CabOrg>
     orgName: orgRecord.Name,
     isSandbox: orgRecord.IsSandbox,
     isScratch: Boolean(orgRecord.TrialExpirationDate),
-    cabVersion,
+    ...version,
     schema,
     objectNames,
     keyPrefixes,

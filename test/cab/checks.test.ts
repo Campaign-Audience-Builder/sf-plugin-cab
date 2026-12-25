@@ -2,7 +2,12 @@ import { expect } from 'chai';
 import { treeProblems, usedFields } from '../../src/cab/checks.js';
 import type { FileNode } from '../../src/cab/model.js';
 
-function node(ref: string, parent: string | null, fields: Record<string, unknown>, filterFields: string[] = []): FileNode {
+function node(
+  ref: string,
+  parent: string | null,
+  fields: Record<string, unknown>,
+  filterFields: string[] = []
+): FileNode {
   return {
     ref,
     parent,

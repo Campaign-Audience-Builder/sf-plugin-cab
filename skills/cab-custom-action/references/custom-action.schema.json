@@ -1,0 +1,1244 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Campaign Audience Builder Custom Action, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "apiName",
+    "name",
+    "audienceObject"
+  ],
+  "properties": {
+    "format": {
+      "const": "cab-custom-action"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "apiName": {
+      "description": "Identifies the action in each org.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 15000
+    },
+    "successMessage": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "audienceObject": {
+      "description": "For example Contact, Lead, or Account.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "apex": {
+      "description": "For an Apex action.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class"
+      ],
+      "properties": {
+        "class": {
+          "description": "The handler class. A class with a namespace has the prefix, for example \"ns.MyAction\".",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 85,
+          "pattern": "^([A-Za-z][A-Za-z0-9_]*\\.)?[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "changesOnly": {
+          "description": "True if the class implements lb.CustomAction.Delta.",
+          "type": "boolean"
+        }
+      }
+    },
+    "flow": {
+      "description": "For a Flow action. A file has \"apex\" and \"form\", or \"flow\".",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "inputs"
+      ],
+      "properties": {
+        "name": {
+          "description": "API name of the active autolaunched flow.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 85,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "apiName",
+              "dataType"
+            ],
+            "properties": {
+              "apiName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 85,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "dataType": {
+                "type": "string",
+                "enum": [
+                  "String",
+                  "Number",
+                  "Boolean",
+                  "Date",
+                  "DateTime",
+                  "SObject"
+                ]
+              },
+              "objectType": {
+                "description": "For data type SObject.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "audienceRecords": {
+                "description": "True for the variable that receives the audience records.",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "batchSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "requiredPermission": {
+      "description": "API name of the custom permission that a user needs for the action.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 85,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "recordFields": {
+      "description": "The fields of the audience object that the action reads.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 90,
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+      }
+    },
+    "form": {
+      "description": "The form of an Apex action.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "inputs"
+      ],
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "\\S"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "collapsedByDefault": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "apiName",
+              "label",
+              "inputKind"
+            ],
+            "properties": {
+              "apiName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 85,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "\\S"
+              },
+              "helpText": {
+                "type": "string",
+                "maxLength": 32768
+              },
+              "inputKind": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "longText",
+                  "number",
+                  "decimal",
+                  "date",
+                  "datetime",
+                  "boolean",
+                  "picklist",
+                  "sobject",
+                  "arrayScalar",
+                  "arrayObject",
+                  "keyValueMap"
+                ]
+              },
+              "bindingPolicy": {
+                "description": "Who gives the value: a person (fixedOnly), data (dataOnly), or both.",
+                "type": "string",
+                "enum": [
+                  "fixedOnly",
+                  "dataOnly",
+                  "fixedOrData"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "adminLocked": {
+                "description": "A hidden input. Only the default gives its value. Do not store passwords here.",
+                "type": "boolean"
+              },
+              "sectionId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "allowExclude": {
+                "type": "boolean"
+              },
+              "sobjectType": {
+                "description": "For kind sobject: the object of the record.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "picklistOptions": {
+                "description": "For kind picklist. An input that is not hidden needs one option or more. Each value occurs one time.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255,
+                      "pattern": "\\S"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255,
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              },
+              "recordLimitDefault": {
+                "description": "The maximum number of records for each member.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "itemSchema": {
+                "description": "For kind arrayObject: the keys of each row.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "label",
+                    "dataType"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "\\S"
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "dataType": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "longText",
+                        "number",
+                        "decimal",
+                        "date",
+                        "datetime",
+                        "boolean"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "defaultValue": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "defaultBinding": {
+                "description": "The default that comes from Salesforce data. A plain default is in defaultValue.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "fieldPath"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "recordField"
+                      },
+                      "fieldPath": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "attribute"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "dataAttribute"
+                      },
+                      "attribute": {
+                        "description": "Key of a Data Studio attribute, for example Contact.Recent_Gifts.",
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 80,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                      },
+                      "fieldAPIName": {
+                        "description": "The field of the last object. A rollup has no field.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                      },
+                      "recordPosition": {
+                        "description": "1 is the first record of a related list.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "anchorPath": {
+                        "description": "The lookup path from the audience object to the start object of the item, for example Account.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                      },
+                      "parameterValues": {
+                        "description": "The values for the parameters of the Data Studio item: parameter key to value.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "maxLength": 5000
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "formula"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "dataFormula"
+                      },
+                      "formula": {
+                        "description": "Key of a Data Studio formula, for example Contact.Engagement_Score.",
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 80,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                      },
+                      "anchorPath": {
+                        "description": "The lookup path from the audience object to the start object of the item, for example Account.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                      },
+                      "parameterValues": {
+                        "description": "The values for the parameters of the Data Studio item: parameter key to value.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "maxLength": 5000
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "mode",
+                      "attribute",
+                      "fieldAPIName"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "arrayScalar"
+                      },
+                      "mode": {
+                        "const": "relatedList"
+                      },
+                      "attribute": {
+                        "description": "Key of a Data Studio attribute, for example Contact.Recent_Gifts.",
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 80,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                      },
+                      "fieldAPIName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                      },
+                      "recordLimit": {
+                        "description": "The maximum number of records for each member.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "parameterValues": {
+                        "description": "The values for the parameters of the Data Studio item: parameter key to value.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "maxLength": 5000
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "mode",
+                      "values"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "arrayScalar"
+                      },
+                      "mode": {
+                        "const": "staticList"
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 5000
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "attribute",
+                      "mappings"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "arrayObject"
+                      },
+                      "attribute": {
+                        "description": "Key of a Data Studio attribute, for example Contact.Recent_Gifts.",
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 80,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                      },
+                      "recordLimit": {
+                        "description": "The maximum number of records for each member.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 200
+                      },
+                      "parameterValues": {
+                        "description": "The values for the parameters of the Data Studio item: parameter key to value.",
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "maxLength": 5000
+                        }
+                      },
+                      "mappings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "key",
+                            "dataType",
+                            "sourceKind"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "pattern": "\\S"
+                            },
+                            "dataType": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "longText",
+                                "number",
+                                "decimal",
+                                "date",
+                                "datetime",
+                                "boolean"
+                              ]
+                            },
+                            "sourceKind": {
+                              "type": "string",
+                              "enum": [
+                                "field",
+                                "fixed"
+                              ]
+                            },
+                            "fieldAPIName": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255,
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                            },
+                            "fixedValue": {
+                              "type": "string",
+                              "maxLength": 5000
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "entries"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "keyValueMap"
+                      },
+                      "entries": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "key",
+                            "binding"
+                          ],
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255,
+                              "pattern": "\\S"
+                            },
+                            "binding": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "kind",
+                                    "dataType",
+                                    "value"
+                                  ],
+                                  "properties": {
+                                    "kind": {
+                                      "const": "fixed"
+                                    },
+                                    "dataType": {
+                                      "type": "string",
+                                      "enum": [
+                                        "text",
+                                        "longText",
+                                        "number",
+                                        "decimal",
+                                        "date",
+                                        "datetime",
+                                        "boolean"
+                                      ]
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 5000
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "kind",
+                                    "fieldPath"
+                                  ],
+                                  "properties": {
+                                    "kind": {
+                                      "const": "recordField"
+                                    },
+                                    "fieldPath": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 255,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "kind",
+                                    "attribute"
+                                  ],
+                                  "properties": {
+                                    "kind": {
+                                      "const": "dataAttribute"
+                                    },
+                                    "attribute": {
+                                      "description": "Key of a Data Studio attribute, for example Contact.Recent_Gifts.",
+                                      "type": "string",
+                                      "minLength": 3,
+                                      "maxLength": 80,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                                    },
+                                    "fieldAPIName": {
+                                      "description": "The field of the last object. A rollup has no field.",
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 255,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                                    },
+                                    "recordPosition": {
+                                      "description": "1 is the first record of a related list.",
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 200
+                                    },
+                                    "anchorPath": {
+                                      "description": "The lookup path from the audience object to the start object of the item, for example Account.",
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 255,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                                    },
+                                    "parameterValues": {
+                                      "description": "The values for the parameters of the Data Studio item: parameter key to value.",
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 5000
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "kind",
+                                    "formula"
+                                  ],
+                                  "properties": {
+                                    "kind": {
+                                      "const": "dataFormula"
+                                    },
+                                    "formula": {
+                                      "description": "Key of a Data Studio formula, for example Contact.Engagement_Score.",
+                                      "type": "string",
+                                      "minLength": 3,
+                                      "maxLength": 80,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                                    },
+                                    "anchorPath": {
+                                      "description": "The lookup path from the audience object to the start object of the item, for example Account.",
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 255,
+                                      "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                                    },
+                                    "parameterValues": {
+                                      "description": "The values for the parameters of the Data Studio item: parameter key to value.",
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 5000
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "visibleWhen": {
+                "description": "One condition, or a list of conditions with a logic. The input shows only when the rule is true.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "inputApiName",
+                      "operator"
+                    ],
+                    "properties": {
+                      "inputApiName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 85,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                      },
+                      "operator": {
+                        "type": "string",
+                        "enum": [
+                          "equals",
+                          "notEquals",
+                          "isSet",
+                          "isEmpty"
+                        ]
+                      },
+                      "value": {
+                        "type": "string",
+                        "maxLength": 5000
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "logic",
+                      "conditions"
+                    ],
+                    "properties": {
+                      "logic": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "any",
+                          "custom"
+                        ]
+                      },
+                      "customLogic": {
+                        "description": "For logic \"custom\", for example \"1 AND (2 OR 3)\".",
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      "conditions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "inputApiName",
+                            "operator"
+                          ],
+                          "properties": {
+                            "inputApiName": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 85,
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                            },
+                            "operator": {
+                              "type": "string",
+                              "enum": [
+                                "equals",
+                                "notEquals",
+                                "isSet",
+                                "isEmpty"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "maxLength": 5000
+                            }
+                          }
+                        },
+                        "minItems": 1,
+                        "maxItems": 20
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "if": {
+              "properties": {
+                "inputKind": {
+                  "const": "picklist"
+                },
+                "adminLocked": {
+                  "not": {
+                    "const": true
+                  }
+                }
+              },
+              "required": [
+                "inputKind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "picklistOptions": {
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "picklistOptions"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "dataStudio": {
+      "description": "Each Data Studio item that the action needs, also through other items.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attributes",
+        "formulas"
+      ],
+      "properties": {
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "name",
+              "startObject",
+              "kind",
+              "steps"
+            ],
+            "properties": {
+              "key": {
+                "description": "Key of a Data Studio attribute, for example Contact.Recent_Gifts.",
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "startObject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "SingleRecord",
+                  "RelatedList",
+                  "Rollup"
+                ]
+              },
+              "aggregateFunction": {
+                "description": "For kind Rollup.",
+                "type": "string",
+                "enum": [
+                  "COUNT",
+                  "SUM",
+                  "AVG",
+                  "MIN",
+                  "MAX"
+                ]
+              },
+              "aggregateField": {
+                "description": "For kind Rollup. COUNT has no field.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "description": "A step that uses a lookup attribute.",
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "attribute"
+                      ],
+                      "properties": {
+                        "attribute": {
+                          "description": "Key of a Data Studio attribute, for example Contact.Recent_Gifts.",
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 80,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "object",
+                        "direction",
+                        "lookupField"
+                      ],
+                      "properties": {
+                        "object": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "parent",
+                            "child"
+                          ]
+                        },
+                        "lookupField": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                        },
+                        "relationship": {
+                          "description": "For direction child: the name of the child relationship.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                        },
+                        "sortField": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255,
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                        },
+                        "sortDescending": {
+                          "type": "boolean"
+                        },
+                        "allRecords": {
+                          "type": "boolean"
+                        },
+                        "filterLogic": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "any",
+                            "custom"
+                          ]
+                        },
+                        "customFilterLogic": {
+                          "type": "string",
+                          "maxLength": 32768
+                        },
+                        "conditions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "number",
+                              "field",
+                              "operator"
+                            ],
+                            "properties": {
+                              "number": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 999
+                              },
+                              "field": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                              },
+                              "operator": {
+                                "type": "string",
+                                "enum": [
+                                  "Equal",
+                                  "Not Equal",
+                                  "Less Than",
+                                  "Greater Than",
+                                  "Less Than or Equal",
+                                  "Greater Than or Equal",
+                                  "Is Null",
+                                  "Starts With",
+                                  "Ends With",
+                                  "Contains",
+                                  "Does Not Contain",
+                                  "Includes",
+                                  "Excludes",
+                                  "Between",
+                                  "Is Within",
+                                  "Is Not Within"
+                                ]
+                              },
+                              "value": {
+                                "type": "string",
+                                "maxLength": 32768
+                              },
+                              "relativeDate": {
+                                "type": "boolean"
+                              },
+                              "valueList": {
+                                "type": "boolean"
+                              },
+                              "parameter": {
+                                "description": "The value comes from each use of the attribute.",
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "key",
+                                  "label"
+                                ],
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 80
+                                  },
+                                  "helpText": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
+              }
+            }
+          }
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "name",
+              "object",
+              "expression",
+              "returnType"
+            ],
+            "properties": {
+              "key": {
+                "description": "Key of a Data Studio formula, for example Contact.Engagement_Score.",
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]{0,39}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "object": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "expression": {
+                "description": "Use [Attribute_Name] and {Formula_Name} for other items of the same object.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3900,
+                "pattern": "\\S"
+              },
+              "returnType": {
+                "type": "string",
+                "enum": [
+                  "Text",
+                  "Number",
+                  "Currency",
+                  "Percent",
+                  "Date",
+                  "DateTime",
+                  "Boolean"
+                ]
+              },
+              "treatBlankAsZero": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "apex",
+        "form"
+      ],
+      "not": {
+        "required": [
+          "flow"
+        ]
+      }
+    },
+    {
+      "required": [
+        "flow"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "apex"
+            ]
+          },
+          {
+            "required": [
+              "form"
+            ]
+          },
+          {
+            "required": [
+              "dataStudio"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

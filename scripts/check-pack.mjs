@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const required = ['package.json', 'npm-shrinkwrap.json', 'oclif.manifest.json', 'lib/index.js', 'messages/'];
-const forbidden = ['package-lock.json', 'oclif.lock', 'src/', 'test/', '.github/'];
+const forbidden = ['package-lock.json', 'oclif.lock', 'src/', 'test/', 'skills/', '.github/'];
 
 // prepack writes log lines (oclif manifest) to stdout before the JSON array of `npm pack --json`.
 const out = execFileSync('npm', ['pack', '--dry-run', '--json'], {
